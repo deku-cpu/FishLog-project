@@ -22,6 +22,27 @@
     margin-bottom: 14px;
 }
 
+.field input.field__input--invalid {
+    border-color: var(--danger);
+}
+
+.field__error {
+    font-size: 14px;
+    color: var(--danger);
+}
+
+.field__error:empty {
+    display: none;
+}
+
+.form__success:not(:empty) {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    color: var(--teal);
+    background: var(--chip);
+}
+
 .field-row {
     display: flex;
     justify-content: space-between;
@@ -231,6 +252,10 @@ footer ul {
     .switch,
     footer {
         color: var(--on-teal);
+    }
+
+    .field__error {
+        color: #ffd9d5;
     }
 
     .field-row a {

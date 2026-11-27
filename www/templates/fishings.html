@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/style/base.css">
+    <link rel="stylesheet" href="/style/app.css">
+    <link rel="stylesheet" href="/style/journal.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <script src="/js/script.js" defer></script>
+    <title>Журнал рыбалок - FishLog</title>
+</head>
+<body>
+    <header class="topbar">
+        <a class="logo" href="fishings.html">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l4-4v8z" />
+                <circle cx="8" cy="11" r="1" />
+            </svg>
+            FishLog
+        </a>
+
+        <nav class="topnav" aria-label="Основная навигация" id="main-nav" >
+            <ul>
+                <li><a class="active" href="fishings.html" aria-current="page">Журнал</a></li>
+                <li><a href="calendar.html">Календарь</a></li>
+                <li><a href="catches.html">Уловы</a></li>
+            </ul>
+        </nav>
+
+        <div class="topbar__side">
+            <a class="btn" href="add-fishing.html">Новая рыбалка</a>
+            <a class="avatar" href="profile.html" aria-label="Профиль">АК</a>
+        </div>
+        <button class="btn btn--ghost menu-toggle" id="menu-toggle" type="button"
+            aria-label="Меню" aria-controls="main-nav" aria-expanded="false">
+            <span class="menu-toggle__icon" aria-hidden="true"></span>
+        </button>
+    </header>
+
+    <main class="page">
+        <span class="page__eyebrow">Дневник</span>
+        <h1>Журнал рыбалок</h1>
+
+        <div class="journal-summary">
+            <p>Показано записей: <strong id="counter">0</strong></p>
+            <button class="btn" id="view-toggle" type="button">
+                Компактный вид
+            </button>
+        </div>
+
+
+        <nav class="filters" aria-label="Фильтр по месяцам">
+            <ul>
+                <li><a class="chip chip--active" href="fishings.html" aria-current="true" data-month="all">Все</a></li>
+                <li><a class="chip" href="?month=09" data-month="09">Сентябрь</a></li>
+                <li><a class="chip" href="?month=10" data-month="10">Октябрь</a></li>
+            </ul>
+        </nav>
+
+        <ul class="cards"></ul>
+    </main>
+
+    <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-dialog-title"
+        aria-describedby="delete-dialog-record">
+        <div class="delete-dialog__panel">
+            <button type="button" class="btn btn--ghost delete-dialog__close" aria-label="Закрыть"
+                data-close-delete-dialog>×</button>
+            <h2 id="delete-dialog-title">Удалить рыбалку?</h2>
+            <p id="delete-dialog-record"></p>
+            <div class="delete-dialog__actions">
+                <button type="button" class="btn btn--ghost" data-close-delete-dialog autofocus>Отмена</button>
+                <button type="button" class="btn btn--danger" id="confirm-delete">Удалить</button>
+            </div>
+        </div>
+    </dialog>
+
+    <footer class="site-footer">
+        <p>© 2026 FishLog</p>
+        <nav aria-label="Соцсети">
+            <ul>
+                <li><a href="#">Telegram</a></li>
+                <li><a href="#">VK</a></li>
+            </ul>
+        </nav>
+    </footer>
+</body>
+</html>

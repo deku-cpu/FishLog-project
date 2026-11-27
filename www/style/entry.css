@@ -128,6 +128,14 @@
     height: 52px; 
 }
 
+.entry__conditions {
+    display: none;
+}
+
+.entry__conditions.is-open {
+    display: grid;
+}
+
 @media (max-width: 860px) {
     .entry { 
         padding: 20px; 
