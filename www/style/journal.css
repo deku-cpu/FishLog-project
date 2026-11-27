@@ -5,6 +5,24 @@
     justify-content: space-between;
 }
 
+.journal-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    gap: 12px;
+    max-width: 720px;
+    margin-bottom: 16px;
+}
+
+.journal-control {
+    display: grid;
+    gap: 6px;
+}
+
+.journal-control label {
+    font-size: 14px;
+    font-weight: 700;
+}
+
 .chip {
     display: inline-flex;
     align-items: center;
@@ -32,6 +50,15 @@
 .chip--active:hover {
     background-color: var(--teal);
     color: white;
+}
+
+.status {
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+#retry-load[hidden] {
+    display: none;
 }
 
 .cards {

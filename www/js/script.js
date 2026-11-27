@@ -4,6 +4,20 @@ const counterEl = document.querySelector('#counter');
 const viewToggle = document.querySelector('#view-toggle');
 const journal = document.querySelector('.cards');
 
+const searchInput = document.querySelector('#fishing-search');
+const searchWeather = document.querySelector('#fishing-weather');
+const sortSelect = document.querySelector('#fishing-sort');
+
+const statusEl = document.querySelector('#status');
+const retryButton = document.querySelector('#retry-load');
+
+if (searchInput) {
+    searchInput.addEventListener('input', applyFilters);
+}
+
+searchWeather.addEventListener('change', applyFilters);
+sortSelect.addEventListener('change', applyFilters);
+
 if (viewToggle && journal) {
     viewToggle.addEventListener('click', () => {
         journal.classList.toggle('cards--compact');
@@ -16,80 +30,8 @@ if (viewToggle && journal) {
     });
 }
 
-const fishings = [
-    {
-        id: 1,
-        place: 'Озеро Вуокса',
-        date: '2026-10-03',
-        weather: 'cloud',
-        weatherText: '+9° · ветер 3 м/с',
-        notes: 'Воблер на рассвете',
-        catch: 'Щука 2 шт · 3,4 кг',
-    },
-    {
-        id: 2,
-        place: 'Река Кымийоки',
-        date: '2026-10-11',
-        weather: 'clear',
-        weatherText: '+12° · ясно',
-        notes: 'Микроджиг у моста',
-        catch: 'Окунь 7 шт · 1,2 кг',
-    },
-    {
-        id: 3,
-        place: 'Залив у Порвоо',
-        date: '2026-09-27',
-        weather: 'rain',
-        weatherText: '+7° · дождь',
-        notes: 'Резкий перепад давления',
-        catch: 'Без улова',
-    },
-    {
-        id: 4,
-        place: 'Озеро Шарташ',
-        date: '2026-09-12',
-        weather: 'clear',
-        weatherText: '+16° · ясно',
-        notes: 'Ловил на поплавок у камышей',
-        catch: 'Карась 3 шт · 0,9 кг',
-    },
-    {
-        id: 5,
-        place: 'Река Чусовая',
-        date: '2026-09-19',
-        weather: 'clear',
-        weatherText: '+12° · облачно',
-        notes: 'Голавль взял на воблер у переката',
-        catch: 'Голавль 1 шт · 0,6 кг',
-    },
-    {
-        id: 6,
-        place: 'Река Исеть',
-        date: '2026-10-04',
-        weather: 'rain',
-        weatherText: '+8° · мелкий дождь',
-        notes: 'Клевало на опарыша у самого берега',
-        catch: 'Плотва 5 шт · 0,7 кг',
-    },
-    {
-        id: 7,
-        place: 'Волга у Конаково',
-        date: '2026-10-10',
-        weather: 'cloud',
-        weatherText: '+10° · ветер 4 м/с',
-        notes: 'Судак клюнул на джиг ближе к вечеру',
-        catch: 'Судак 1 шт · 1,4 кг',
-    },
-    {
-        id: 8,
-        place: 'Ладожское озеро, Приозерск',
-        date: '2026-10-18',
-        weather: 'clear',
-        weatherText: '+7° · ясно',
-        notes: 'Менял блёсны, за два часа ни одной поклёвки',
-        catch: 'Без улова',
-    },
-];
+let fishings = [];
+let loadStatus = 'loading';
 
 const monthNames = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сент', 'окт', 'ноя', 'дек'];
 
@@ -156,23 +98,63 @@ function renderList(items) {
     journal.innerHTML = cardTemplates.join('');
 }
 
-function applyFilters(month) {
+function applyFilters() {
+    if (loadStatus !== 'ok') {
+        return;
+    }
+
+    const activeFilter = document.querySelector('.filters .chip--active');
+    const month = activeFilter.dataset.month;
+    const query = searchInput.value.trim().toLowerCase();
+    const selectedWeather = searchWeather.value;
+    const sortOrder = sortSelect.value;
+
     const filteredFishings = fishings.filter((fishing) => {
-        return month === 'all' || fishing.date.slice(5, 7) === month;
+        const matchesMonth = (month === 'all' || fishing.date.slice(5, 7) === month);
+        const matchesPlace = (fishing.place.trim().toLowerCase().includes(query));
+        const matchesWeather = (selectedWeather === 'all' || fishing.weather === selectedWeather);
+
+        return matchesMonth && matchesPlace && matchesWeather;
     });
 
-    filteredFishings.sort((first, second) => first.date.localeCompare(second.date));
+    filteredFishings.sort((first, second) => {
+        if (sortOrder === 'date-desc') {
+            return second.date.localeCompare(first.date);
+        }
+        return first.date.localeCompare(second.date);
+    });
     renderList(filteredFishings);
 }
 
-applyFilters('all');
+function setStatus(type, message) {
+    statusEl.classList.remove(`status--${loadStatus}`);
+    statusEl.classList.add(`status--${type}`);
+    loadStatus = type;
+    statusEl.textContent = message;
+    retryButton.hidden = type !== 'error';
+}
+
+retryButton.addEventListener('click', init);
+
+async function init() {
+    try {
+        setStatus('loading', 'Загрузка…');
+        fishings = await getFishings();
+        setStatus('ok', '');
+        applyFilters();
+    } catch (err) {
+        console.error(err);
+        setStatus('error', 'Не удалось загрузить данные о рыбалках');
+    }
+}
+
+init();
 
 const monthLinks = document.querySelectorAll('.filters .chip');
 
 for (const link of monthLinks) {
     link.addEventListener('click', (event) => {
         event.preventDefault();
-        const month = link.dataset.month;
 
         const previousLink = document.querySelector('.filters .chip--active');
         previousLink.classList.remove('chip--active');
@@ -180,7 +162,7 @@ for (const link of monthLinks) {
         link.classList.add('chip--active');
         link.setAttribute('aria-current', 'true');
 
-        applyFilters(month);
+        applyFilters();
     });
 }
 
@@ -239,6 +221,6 @@ confirmDelete.addEventListener('click', () => {
 
     fishings.splice(index, 1);
     const activeFilter = document.querySelector('.filters .chip--active');
-    applyFilters(activeFilter.dataset.month);
+    applyFilters();
     activeFilter.focus();
 });

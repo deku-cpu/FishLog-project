@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <script src="/js/api.js" defer></script>
     <script src="/js/script.js" defer></script>
     <title>Журнал рыбалок - FishLog</title>
 </head>
@@ -46,12 +47,34 @@
         <h1>Журнал рыбалок</h1>
 
         <div class="journal-summary">
-            <p>Показано записей: <strong id="counter">0</strong></p>
+            <p>Найдено: <strong id="counter">0</strong></p>
             <button class="btn" id="view-toggle" type="button">
                 Компактный вид
             </button>
         </div>
 
+        <div class="journal-controls">
+            <div class="journal-control">
+                <label for="fishing-search">Поиск по месту</label>
+                <input type="search" id="fishing-search" placeholder="Например, Вуокса">
+            </div>
+            <div class="journal-control">
+                <label for="fishing-weather">Погода</label>
+                <select id="fishing-weather">
+                    <option value="all">Любая погода</option>
+                    <option value="clear">Ясно</option>
+                    <option value="cloud">Облачно</option>
+                    <option value="rain">Дождь</option>
+                </select>
+            </div>
+            <div class="journal-control">
+                <label for="fishing-sort">Сортировка по дате</label>
+                <select id="fishing-sort">
+                    <option value="date-asc">Сначала старые</option>
+                    <option value="date-desc">Сначала новые</option>
+                </select>
+            </div>
+        </div>
 
         <nav class="filters" aria-label="Фильтр по месяцам">
             <ul>
@@ -61,6 +84,8 @@
             </ul>
         </nav>
 
+        <p id="status" class="status" role="status"></p>
+        <button type="button" class="btn" id="retry-load" hidden>Повторить</button>
         <ul class="cards"></ul>
     </main>
 
