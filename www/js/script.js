@@ -59,7 +59,7 @@ function renderList(items) {
         return;
     }
 
-    const cardTemplates = items.map((fishing) => {
+    const cardsTemplates = items.map((fishing) => {
         const monthIndex = Number(fishing.date.slice(5, 7)) - 1;
         let weatherMarkup = '';
 
@@ -95,7 +95,7 @@ function renderList(items) {
         `;
     });
 
-    journal.innerHTML = cardTemplates.join('');
+    journal.innerHTML = cardsTemplates.join('');
 }
 
 function applyFilters() {
