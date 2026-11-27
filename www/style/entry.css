@@ -128,12 +128,58 @@
     height: 52px; 
 }
 
-.entry__conditions {
+.entry__conditions summary {
+    width: fit-content;
+    list-style: none;
+}
+
+.entry__conditions .form-grid {
+    margin-top: 14px;
+}
+
+.entry__error {
+    color: var(--danger);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.entry__error:empty,
+.entry__status:empty,
+#entry-back[hidden] {
     display: none;
 }
 
-.entry__conditions.is-open {
-    display: grid;
+.entry__status {
+    margin-bottom: 16px;
+}
+
+.tile:has(.field__input--invalid) {
+    border-color: var(--danger);
+}
+
+.entry-dialog {
+    width: min(740px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    margin: auto;
+    padding: 20px;
+    border: 1px solid var(--chip);
+    border-radius: 22px;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.entry-dialog::backdrop {
+    background: rgb(15 42 46 / 55%);
+}
+
+.entry-dialog h2 {
+    margin-bottom: 12px;
+}
+
+.entry .btn:disabled,
+.delete-dialog .btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
 }
 
 @media (max-width: 860px) {

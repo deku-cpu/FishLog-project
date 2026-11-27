@@ -2,6 +2,20 @@
     max-width: 1120px;
 }
 
+.fishing-status,
+.fishing-error:not(:empty) {
+    margin-bottom: 20px;
+    padding: 18px;
+    border: 1px solid var(--chip);
+    border-radius: 16px;
+    background: white;
+}
+
+.fishing-error:not(:empty) {
+    margin-top: 12px;
+    color: var(--danger);
+}
+
 .back-link {
     display: inline-flex;
     align-items: center;
@@ -323,6 +337,8 @@
     color: var(--muted);
     font-size: 15px;
     line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 /* Кнопки действий */

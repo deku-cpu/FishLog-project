@@ -10,6 +10,8 @@ const sortSelect = document.querySelector('#fishing-sort');
 
 const statusEl = document.querySelector('#status');
 const retryButton = document.querySelector('#retry-load');
+const journalNotice = document.querySelector('#journal-notice');
+const monthLinks = document.querySelectorAll('.filters .chip');
 
 if (searchInput) {
     searchInput.addEventListener('input', applyFilters);
@@ -34,6 +36,7 @@ let fishings = [];
 let loadStatus = 'loading';
 
 const monthNames = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сент', 'окт', 'ноя', 'дек'];
+const weatherLabels = { clear: 'Ясно', cloud: 'Облачно', rain: 'Дождь' };
 
 const weatherIcons = {
     cloud: '<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.5 3.5 0 0 1 0 7z" />',
@@ -63,14 +66,15 @@ function renderList(items) {
         const monthIndex = Number(fishing.date.slice(5, 7)) - 1;
         let weatherMarkup = '';
 
-        if (fishing.weatherText) {
+        const weatherText = fishing.weatherText || weatherLabels[fishing.weather];
+        if (weatherText) {
             weatherMarkup = `
                 <p class="card__weather">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         ${weatherIcons[fishing.weather] ?? ''}
                     </svg>
-                    <span>${escapeHtml(fishing.weatherText)}</span>
+                    <span>${escapeHtml(weatherText)}</span>
                 </p>
             `;
         }
@@ -83,7 +87,7 @@ function renderList(items) {
                 </time>
                 <div class="card__body">
                     <h2 class="card__title">
-                        <a href="fishing.html">${escapeHtml(fishing.place)}</a>
+                        <a href="fishing.html?id=${encodeURIComponent(fishing.id)}">${escapeHtml(fishing.place)}</a>
                     </h2>
                     ${weatherMarkup}
                     <p class="card__note">${escapeHtml(fishing.notes)}</p>
@@ -142,26 +146,37 @@ async function init() {
         fishings = await getFishings();
         setStatus('ok', '');
         applyFilters();
+        const created = new URLSearchParams(location.search).get('created');
+        const newFishing = fishings.find((fishing) => String(fishing.id) === created);
+        if (newFishing) showCreatedFishing(newFishing);
     } catch (err) {
         console.error(err);
         setStatus('error', 'Не удалось загрузить данные о рыбалках');
     }
 }
 
-init();
+function selectMonth(link) {
+    const previousLink = document.querySelector('.filters .chip--active');
+    previousLink.classList.remove('chip--active');
+    previousLink.removeAttribute('aria-current');
+    link.classList.add('chip--active');
+    link.setAttribute('aria-current', 'true');
+}
 
-const monthLinks = document.querySelectorAll('.filters .chip');
+const initialMonth = new URLSearchParams(location.search).get('month');
+const initialChip = [...monthLinks].find((link) => link.dataset.month === initialMonth);
+if (initialChip) selectMonth(initialChip);
+init();
 
 for (const link of monthLinks) {
     link.addEventListener('click', (event) => {
         event.preventDefault();
 
-        const previousLink = document.querySelector('.filters .chip--active');
-        previousLink.classList.remove('chip--active');
-        previousLink.removeAttribute('aria-current');
-        link.classList.add('chip--active');
-        link.setAttribute('aria-current', 'true');
-
+        selectMonth(link);
+        const url = new URL(location.href);
+        if (link.dataset.month === 'all') url.searchParams.delete('month');
+        else url.searchParams.set('month', link.dataset.month);
+        history.replaceState(null, '', url);
         applyFilters();
     });
 }
@@ -179,6 +194,7 @@ menuToggle.addEventListener('click', () => {
 const deleteDialog = document.querySelector('#delete-dialog');
 const deleteDialogRecord = document.querySelector('#delete-dialog-record');
 const confirmDelete = document.querySelector('#confirm-delete');
+const deleteError = document.querySelector('#delete-error');
 let fishingIdToDelete = null;
 
 journal.addEventListener('click', (event) => {
@@ -193,11 +209,13 @@ journal.addEventListener('click', (event) => {
     fishingIdToDelete = id;
     const date = fishing.date.split('-').reverse().join('.');
     deleteDialogRecord.textContent = `${fishing.place} · ${date}`;
+    deleteError.textContent = '';
     deleteDialog.classList.add('delete-dialog--open');
     deleteDialog.showModal();
 });
 
 function closeDeleteDialog() {
+    if (confirmDelete.disabled) return;
     deleteDialog.close();
     deleteDialog.classList.remove('delete-dialog--open');
     fishingIdToDelete = null;
@@ -214,13 +232,57 @@ deleteDialog.addEventListener('cancel', (event) => {
     closeDeleteDialog();
 });
 
-confirmDelete.addEventListener('click', () => {
-    const index = fishings.findIndex((fishing) => fishing.id === fishingIdToDelete);
-    closeDeleteDialog();
-    if (index === -1) return;
+confirmDelete.addEventListener('click', async () => {
+    const id = fishingIdToDelete;
+    if (id === null || confirmDelete.disabled) return;
 
-    fishings.splice(index, 1);
+    deleteError.textContent = '';
+    confirmDelete.disabled = true;
+    try {
+        await deleteFishing(id);
+    } catch (error) {
+        deleteError.textContent = error.status ? error.message : 'Не удалось удалить рыбалку. Попробуй ещё раз.';
+        return;
+    } finally {
+        confirmDelete.disabled = false;
+    }
+
+    closeDeleteDialog();
+    fishings = fishings.filter((fishing) => fishing.id !== id);
+    journalNotice.textContent = 'Рыбалка удалена';
     const activeFilter = document.querySelector('.filters .chip--active');
     applyFilters();
     activeFilter.focus();
+});
+
+function showCreatedFishing(fishing) {
+    const link = document.createElement('a');
+    link.href = `fishing.html?id=${encodeURIComponent(fishing.id)}`;
+    link.textContent = 'Открыть запись';
+    journalNotice.replaceChildren('Рыбалка добавлена. ', link);
+}
+
+const entryDialog = document.querySelector('#entry-dialog');
+const createLink = document.querySelector('#create-fishing');
+const journalEntry = document.querySelector('#journal-entry');
+
+createLink.addEventListener('click', (event) => {
+    if (loadStatus !== 'ok' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+
+    const form = mountFishingForm(journalEntry, {
+        onCancel: () => entryDialog.close(),
+        onSaved(fishing) {
+            fishings.push(fishing);
+            applyFilters();
+            showCreatedFishing(fishing);
+            entryDialog.close();
+        },
+    });
+    entryDialog.showModal();
+    form.elements.namedItem('place').focus();
+});
+
+entryDialog.addEventListener('cancel', (event) => {
+    if (journalEntry.querySelector('button[type="submit"]:disabled')) event.preventDefault();
 });

@@ -6,10 +6,13 @@
     <link rel="stylesheet" href="/style/base.css">
     <link rel="stylesheet" href="/style/app.css">
     <link rel="stylesheet" href="/style/journal.css">
+    <link rel="stylesheet" href="/style/entry.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
     <script src="/js/api.js" defer></script>
+    <script src="/js/form-errors.js" defer></script>
+    <script src="/js/fishing-form.js" defer></script>
     <script src="/js/script.js" defer></script>
     <title>Журнал рыбалок - FishLog</title>
 </head>
@@ -27,14 +30,14 @@
         <nav class="topnav" aria-label="Основная навигация" id="main-nav" >
             <ul>
                 <li><a class="active" href="fishings.html" aria-current="page">Журнал</a></li>
-                <li><a href="calendar.html">Календарь</a></li>
-                <li><a href="catches.html">Уловы</a></li>
+                <li><a href="404-not-found-fishing.html">Календарь</a></li>
+                <li><a href="404-not-found-fishing.html">Уловы</a></li>
             </ul>
         </nav>
 
         <div class="topbar__side">
-            <a class="btn" href="add-fishing.html">Новая рыбалка</a>
-            <a class="avatar" href="profile.html" aria-label="Профиль">АК</a>
+            <a class="btn" href="add-fishing.html" id="create-fishing" aria-haspopup="dialog">Новая рыбалка</a>
+            <a class="avatar" href="404-not-found-fishing.html" aria-label="Профиль">АК</a>
         </div>
         <button class="btn btn--ghost menu-toggle" id="menu-toggle" type="button"
             aria-label="Меню" aria-controls="main-nav" aria-expanded="false">
@@ -86,8 +89,14 @@
 
         <p id="status" class="status" role="status"></p>
         <button type="button" class="btn" id="retry-load" hidden>Повторить</button>
+        <p id="journal-notice" class="journal-notice" role="status"></p>
         <ul class="cards"></ul>
     </main>
+
+    <dialog class="entry-dialog" id="entry-dialog" aria-labelledby="entry-dialog-title">
+        <h2 id="entry-dialog-title">Новая рыбалка</h2>
+        <div id="journal-entry"></div>
+    </dialog>
 
     <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-dialog-title"
         aria-describedby="delete-dialog-record">
@@ -96,6 +105,7 @@
                 data-close-delete-dialog>×</button>
             <h2 id="delete-dialog-title">Удалить рыбалку?</h2>
             <p id="delete-dialog-record"></p>
+            <p id="delete-error" class="entry__error" role="alert"></p>
             <div class="delete-dialog__actions">
                 <button type="button" class="btn btn--ghost" data-close-delete-dialog autofocus>Отмена</button>
                 <button type="button" class="btn btn--danger" id="confirm-delete">Удалить</button>

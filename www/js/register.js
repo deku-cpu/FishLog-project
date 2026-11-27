@@ -27,14 +27,6 @@ function validateInput(input) {
     return '';
 }
 
-function showFieldError(input, message) {
-    const error = input.closest('.field').querySelector('.field__error');
-    const isInvalid = message !== '';
-    error.textContent = message;
-    input.classList.toggle('field__input--invalid', isInvalid);
-    input.setAttribute('aria-invalid', String(isInvalid));
-}
-
 registerForm.addEventListener('input', (event) => {
     const input = event.target;
     registerSuccess.textContent = '';

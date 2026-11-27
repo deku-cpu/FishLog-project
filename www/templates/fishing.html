@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/fishing.js" defer></script>
     <title>Рыбалка — FishLog</title>
 </head>
 
@@ -25,7 +27,7 @@
 
         <nav class="topnav">
             <ul>
-                <li><a href="journal.html" class="active">Журнал</a></li>
+                <li><a href="fishings.html" class="active">Журнал</a></li>
                 <li><a href="calendar.html">Календарь</a></li>
                 <li><a href="catches.html">Уловы</a></li>
             </ul>
@@ -33,7 +35,7 @@
 
         <div class="topbar__side">
             <a href="add-fishing.html" class="btn">Новая рыбалка</a>
-            <a class="avatar" href="profile.html" class="avatar">АК</a>
+            <a class="avatar" href="profile.html" aria-label="Профиль">АК</a>
         </div>
     </header>
 
@@ -43,133 +45,48 @@
             <span aria-hidden="true">←</span> Назад в журнал
         </a>
 
-        <section class="fishing-hero">
-            <div class="fishing-hero__content">
-                <span class="page__eyebrow">Мой дневник · 3 октября 2026</span>
+        <p id="fishing-status" class="fishing-status" role="status">Загрузка рыбалки…</p>
 
-                <h1>Озеро Вуокса, северный берег</h1>
-
-                <p class="fishing-hero__description">
-                    Утренняя рыбалка со спиннингом. Воблер сработал
-                    лучше всего на рассвете.
-                </p>
-
-                <div class="fishing-tags">
-                    <span class="fishing-tag">Спиннинг</span>
-                    <span class="fishing-tag">Воблер</span>
-                    <span class="fishing-tag">С берега</span>
+        <div id="fishing-detail" hidden>
+            <section class="fishing-hero">
+                <div class="fishing-hero__content">
+                    <h1 id="fishing-place"></h1>
+                    <p class="fishing-hero__description" id="fishing-weather-summary"></p>
                 </div>
-            </div>
+                <time class="fishing-hero__date" id="fishing-date">
+                    <span class="fishing-hero__day"></span>
+                    <span class="fishing-hero__month"></span>
+                    <span class="fishing-hero__year"></span>
+                </time>
+            </section>
 
-            <div class="fishing-hero__date">
-                <span class="fishing-hero__day">3</span>
-                <span class="fishing-hero__month">ОКТ</span>
-                <span class="fishing-hero__year">2026</span>
-            </div>
-        </section>
+            <section class="fishing-section" id="fishing-conditions" hidden>
+                <div class="section-heading"><h2>Условия рыбалки</h2></div>
+                <div class="conditions" id="fishing-condition-list"></div>
+            </section>
 
-        <section class="fishing-section">
-            <div class="section-heading">
-                <div>
-                    <span class="section-eyebrow">Окружающая среда</span>
-                    <h2>Условия рыбалки</h2>
+            <section class="fishing-section">
+                <div class="section-heading"><h2>Улов</h2></div>
+                <div class="catch-card">
+                    <span class="catch-card__icon" aria-hidden="true">🐟</span>
+                    <div class="catch-card__info"><h3 id="fishing-catch"></h3></div>
                 </div>
-            </div>
+            </section>
 
-            <div class="conditions">
-                <article class="condition">
-                    <span class="condition__icon" aria-hidden="true">🌡️</span>
-                    <span class="condition__label">Температура</span>
-                    <span class="condition__value">+9 °C</span>
-                </article>
-
-                <article class="condition">
-                    <span class="condition__icon" aria-hidden="true">🧭</span>
-                    <span class="condition__label">Давление</span>
-                    <span class="condition__value">762 мм</span>
-                </article>
-
-                <article class="condition">
-                    <span class="condition__icon" aria-hidden="true">💨</span>
-                    <span class="condition__label">Ветер</span>
-                    <span class="condition__value">3 м/с</span>
-                    <span class="condition__hint">Северо-западный</span>
-                </article>
-
-                <article class="condition">
-                    <span class="condition__icon" aria-hidden="true">☁️</span>
-                    <span class="condition__label">Погода</span>
-                    <span class="condition__value">Облачно</span>
-                </article>
-
-                <article class="condition">
-                    <span class="condition__icon" aria-hidden="true">📍</span>
-                    <span class="condition__label">Место</span>
-                    <span class="condition__value">Вуокса</span>
-                    <span class="condition__hint">Северный берег</span>
-                </article>
-
-                <article class="condition">
-                    <span class="condition__icon" aria-hidden="true">🎣</span>
-                    <span class="condition__label">Способ ловли</span>
-                    <span class="condition__value">Спиннинг</span>
-                </article>
-            </div>
-        </section>
-
-        <section class="fishing-section">
-            <div class="section-heading">
-                <div>
-                    <span class="section-eyebrow">Результат дня</span>
-                    <h2>Улов</h2>
+            <section class="fishing-section" id="fishing-notes-section" hidden>
+                <div class="section-heading"><h2>Заметки</h2></div>
+                <div class="notes-card">
+                    <span class="notes-card__mark" aria-hidden="true">“</span>
+                    <p id="fishing-notes"></p>
                 </div>
+            </section>
+
+            <div class="fishing-actions">
+                <a id="fishing-edit" class="btn">Редактировать запись</a>
+                <button id="fishing-delete" type="button" class="btn btn--danger">Удалить</button>
             </div>
-
-            <div class="catch-card">
-                <div class="catch-card__icon" aria-hidden="true">🐟</div>
-
-                <div class="catch-card__info">
-                    <span class="catch-card__label">Общий улов</span>
-                    <h3>Щука</h3>
-                    <p>2 рыбы за одну рыбалку</p>
-                </div>
-
-                <div class="catch-card__weight">
-                    <span>Общий вес</span>
-                    <strong>3,4 <small>кг</small></strong>
-                </div>
-            </div>
-        </section>
-
-        <section class="fishing-section">
-            <div class="section-heading">
-                <div>
-                    <span class="section-eyebrow">Личные наблюдения</span>
-                    <h2>Заметки</h2>
-                </div>
-            </div>
-
-            <div class="notes-card">
-                <div class="notes-card__mark" aria-hidden="true">“</div>
-                <p>
-                    Спиннинг, воблер на рассвете. Рыба была активнее
-                    в первые часы утра. Стоит попробовать вернуться
-                    на это место при похожей погоде.
-                </p>
-            </div>
-        </section>
-
-        <div class="fishing-actions">
-            <a href="edit-fishing.html" class="btn">Редактировать запись</a>
-
-            <form action="#" method="post"
-                onsubmit="return confirm('Удалить эту запись о рыбалке?')">
-                <button type="submit" class="btn btn--danger">
-                    Удалить
-                </button>
-            </form>
+            <p class="fishing-error" id="fishing-delete-error" role="alert"></p>
         </div>
-
     </main>
 
     <footer class="site-footer">
