@@ -98,6 +98,7 @@ body {
     padding: 0 40px;
     background: white;
     border-bottom: 1px solid var(--chip);
+    justify-content: space-between;
 }
 
 .topnav { 

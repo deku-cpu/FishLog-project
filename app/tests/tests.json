@@ -1,0 +1,250 @@
+[
+  {
+    "id": 1,
+    "method": "GET",
+    "path": "/api/health",
+    "expectedStatus": 200,
+    "description": "Health check"
+  },
+  {
+    "id": 2,
+    "method": "POST",
+    "path": "/api/health",
+    "expectedStatus": 404,
+    "description": "POST на health не поддерживается"
+  },
+  {
+    "id": 3,
+    "method": "GET",
+    "path": "/api/nope",
+    "expectedStatus": 404,
+    "description": "Несуществующий маршрут"
+  },
+  {
+    "id": 4,
+    "method": "GET",
+    "path": "/api/fishings",
+    "expectedStatus": 200,
+    "description": "Список записей"
+  },
+  {
+    "id": 5,
+    "method": "GET",
+    "path": "/api/fishings?weather=rain",
+    "expectedStatus": 200,
+    "description": "Фильтр по погоде rain"
+  },
+  {
+    "id": 6,
+    "method": "GET",
+    "path": "/api/fishings?weather=snow",
+    "expectedStatus": 400,
+    "description": "Недопустимое значение weather"
+  },
+  {
+    "id": 7,
+    "method": "GET",
+    "path": "/api/fishings?weather=rain&weather=clear",
+    "expectedStatus": 400,
+    "description": "Повторяющийся параметр weather"
+  },
+  {
+    "id": 8,
+    "method": "GET",
+    "path": "/api/fishings/1",
+    "expectedStatus": 200,
+    "description": "Запись по id"
+  },
+  {
+    "id": 9,
+    "method": "GET",
+    "path": "/api/fishings/abc",
+    "expectedStatus": 400,
+    "description": "Некорректный id"
+  },
+  {
+    "id": 10,
+    "method": "GET",
+    "path": "/api/fishings/999",
+    "expectedStatus": 404,
+    "description": "Запись отсутствует"
+  },
+  {
+    "id": 11,
+    "method": "POST",
+    "path": "/api/fishings",
+    "expectedStatus": 400,
+    "description": "POST без тела"
+  },
+  {
+    "id": 12,
+    "method": "POST",
+    "path": "/api/fishings",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "body": {},
+    "description": "Пустой объект"
+  },
+  {
+    "id": 13,
+    "method": "POST",
+    "path": "/api/fishings",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "place": "",
+      "date": "2026-11-27",
+      "weather": "rain"
+    },
+    "description": "Пустое место"
+  },
+  {
+    "id": 14,
+    "method": "POST",
+    "path": "/api/fishings",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "place": "Тест",
+      "date": "2026-02-30",
+      "weather": "rain"
+    },
+    "description": "Несуществующая дата"
+  },
+  {
+    "id": 15,
+    "method": "POST",
+    "path": "/api/fishings",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "place": "Тест",
+      "date": "2026-11-27",
+      "weather": "rain",
+      "wind": -1
+    },
+    "description": "Отрицательная скорость ветра"
+  },
+  {
+    "id": 16,
+    "method": "POST",
+    "path": "/api/fishings",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "rawBody": "{\"place\":",
+    "description": "Невалидный JSON"
+  },
+  {
+    "id": 17,
+    "method": "POST",
+    "path": "/api/fishings",
+    "expectedStatus": 201,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": 999,
+      "place": "Тест API",
+      "date": "2026-11-27",
+      "weather": "rain",
+      "air": 7,
+      "time": "08:30"
+    },
+    "description": "Создание с присланным id (сервер присвоит id 9)"
+  },
+  {
+    "id": 18,
+    "method": "GET",
+    "path": "/api/fishings/9",
+    "expectedStatus": 200,
+    "description": "Получение созданной записи"
+  },
+  {
+    "id": 19,
+    "method": "PATCH",
+    "path": "/api/fishings/9",
+    "expectedStatus": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "notes": "Проверка PATCH",
+      "air": null
+    },
+    "description": "Обновление записи"
+  },
+  {
+    "id": 20,
+    "method": "GET",
+    "path": "/api/fishings/9",
+    "expectedStatus": 200,
+    "description": "Проверка сохранённого изменения"
+  },
+  {
+    "id": 21,
+    "method": "PATCH",
+    "path": "/api/fishings/9",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "weather": "snow" },
+    "description": "Невалидное значение weather"
+  },
+  {
+    "id": 22,
+    "method": "PATCH",
+    "path": "/api/fishings/9",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "body": {},
+    "description": "Пустое обновление"
+  },
+  {
+    "id": 23,
+    "method": "PATCH",
+    "path": "/api/fishings/abc",
+    "expectedStatus": 400,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "notes": "Тест" },
+    "description": "Некорректный id"
+  },
+  {
+    "id": 24,
+    "method": "PATCH",
+    "path": "/api/fishings/999",
+    "expectedStatus": 404,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "notes": "Тест" },
+    "description": "Запись отсутствует"
+  },
+  {
+    "id": 25,
+    "method": "DELETE",
+    "path": "/api/fishings/abc",
+    "expectedStatus": 400,
+    "description": "Некорректный id"
+  },
+  {
+    "id": 26,
+    "method": "DELETE",
+    "path": "/api/fishings/999",
+    "expectedStatus": 404,
+    "description": "Запись отсутствует"
+  },
+  {
+    "id": 27,
+    "method": "DELETE",
+    "path": "/api/fishings/9",
+    "expectedStatus": 204,
+    "description": "Удаление созданной записи"
+  },
+  {
+    "id": 28,
+    "method": "DELETE",
+    "path": "/api/fishings/9",
+    "expectedStatus": 404,
+    "description": "Повторное удаление"
+  },
+  {
+    "id": 29,
+    "method": "GET",
+    "path": "/api/fishings/9",
+    "expectedStatus": 404,
+    "description": "Проверка удаления"
+  }
+]

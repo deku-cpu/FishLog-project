@@ -1,0 +1,93 @@
+# FishLog — ручная проверка API через curl
+# В первом окне Терминала из корня проекта выполни cd app, затем npm run dev.
+# Для чистого прогона перезапусти сервер перед первым запросом. При запуске загружаются 8 исходных записей.
+# Во втором окне выполняй команды по порядку. Тест 17 создаёт запись с id 9, тест 27 её удаляет.
+# Можно запустить весь список из корня проекта командой bash tests_curl.txt.
+# Сравни HTTP-код в первой строке каждого ответа с ожидаемым кодом над командой.
+
+# 1. GET /api/health, ожидаем 200
+curl -i -sS -w '\n' http://localhost:3000/api/health
+
+# 2. POST /api/health, ожидаем 404
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/health
+
+# 3. GET /api/nope, ожидаем 404
+curl -i -sS -w '\n' http://localhost:3000/api/nope
+
+# 4. GET /api/fishings, ожидаем 200
+curl -i -sS -w '\n' http://localhost:3000/api/fishings
+
+# 5. GET /api/fishings?weather=rain, ожидаем 200
+curl -i -sS -w '\n' 'http://localhost:3000/api/fishings?weather=rain'
+
+# 6. GET /api/fishings?weather=snow, ожидаем 400
+curl -i -sS -w '\n' 'http://localhost:3000/api/fishings?weather=snow'
+
+# 7. GET /api/fishings?weather=rain&weather=clear, ожидаем 400
+curl -i -sS -w '\n' 'http://localhost:3000/api/fishings?weather=rain&weather=clear'
+
+# 8. GET /api/fishings/1, ожидаем 200
+curl -i -sS -w '\n' http://localhost:3000/api/fishings/1
+
+# 9. GET /api/fishings/abc (некорректный id), ожидаем 400
+curl -i -sS -w '\n' http://localhost:3000/api/fishings/abc
+
+# 10. GET /api/fishings/999 (запись отсутствует), ожидаем 404
+curl -i -sS -w '\n' http://localhost:3000/api/fishings/999
+
+# 11. POST /api/fishings (запрос без тела), ожидаем 400
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/fishings
+
+# 12. POST /api/fishings (пустой объект), ожидаем 400
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/fishings -H 'Content-Type: application/json' --data-binary '{}'
+
+# 13. POST /api/fishings (пустое место), ожидаем 400
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/fishings -H 'Content-Type: application/json' --data-binary '{"place":"","date":"2026-11-27","weather":"rain"}'
+
+# 14. POST /api/fishings (несуществующая дата), ожидаем 400
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/fishings -H 'Content-Type: application/json' --data-binary '{"place":"Тест","date":"2026-02-30","weather":"rain"}'
+
+# 15. POST /api/fishings (отрицательная скорость ветра), ожидаем 400
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/fishings -H 'Content-Type: application/json' --data-binary '{"place":"Тест","date":"2026-11-27","weather":"rain","wind":-1}'
+
+# 16. POST /api/fishings (невалидный JSON), ожидаем 400
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/fishings -H 'Content-Type: application/json' --data-binary '{"place":'
+
+# 17. POST /api/fishings (создание с присланным id), ожидаем 201
+curl -i -sS -w '\n' -X POST http://localhost:3000/api/fishings -H 'Content-Type: application/json' --data-binary '{"id":999,"place":"Тест API","date":"2026-11-27","weather":"rain","air":7,"time":"08:30"}'
+
+# 18. GET /api/fishings/9, ожидаем 200
+curl -i -sS -w '\n' http://localhost:3000/api/fishings/9
+
+# 19. PATCH /api/fishings/9, ожидаем 200
+curl -i -sS -w '\n' -X PATCH http://localhost:3000/api/fishings/9 -H 'Content-Type: application/json' --data-binary '{"notes":"Проверка PATCH","air":null}'
+
+# 20. GET /api/fishings/9 (проверка сохранённого изменения), ожидаем 200
+curl -i -sS -w '\n' http://localhost:3000/api/fishings/9
+
+# 21. PATCH /api/fishings/9, ожидаем 400
+curl -i -sS -w '\n' -X PATCH http://localhost:3000/api/fishings/9 -H 'Content-Type: application/json' --data-binary '{"weather":"snow"}'
+
+# 22. PATCH /api/fishings/9 (пустое обновление), ожидаем 400
+curl -i -sS -w '\n' -X PATCH http://localhost:3000/api/fishings/9 -H 'Content-Type: application/json' --data-binary '{}'
+
+# 23. PATCH /api/fishings/abc, ожидаем 400
+curl -i -sS -w '\n' -X PATCH http://localhost:3000/api/fishings/abc -H 'Content-Type: application/json' --data-binary '{"notes":"Тест"}'
+
+# 24. PATCH /api/fishings/999, ожидаем 404
+curl -i -sS -w '\n' -X PATCH http://localhost:3000/api/fishings/999 -H 'Content-Type: application/json' --data-binary '{"notes":"Тест"}'
+
+# 25. DELETE /api/fishings/abc, ожидаем 400
+curl -i -sS -w '\n' -X DELETE http://localhost:3000/api/fishings/abc
+
+# 26. DELETE /api/fishings/999, ожидаем 404
+curl -i -sS -w '\n' -X DELETE http://localhost:3000/api/fishings/999
+
+# 27. DELETE /api/fishings/9 (удаление созданной записи), ожидаем 204
+curl -i -sS -w '\n' -X DELETE http://localhost:3000/api/fishings/9
+
+# 28. DELETE /api/fishings/9 (повторное удаление), ожидаем 404
+curl -i -sS -w '\n' -X DELETE http://localhost:3000/api/fishings/9
+
+# 29. GET /api/fishings/9 (проверка удаления), ожидаем 404
+curl -i -sS -w '\n' http://localhost:3000/api/fishings/9

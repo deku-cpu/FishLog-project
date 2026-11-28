@@ -11,7 +11,7 @@ const sortSelect = document.querySelector('#fishing-sort');
 const statusEl = document.querySelector('#status');
 const retryButton = document.querySelector('#retry-load');
 const journalNotice = document.querySelector('#journal-notice');
-const monthLinks = document.querySelectorAll('.filters .chip');
+const monthFilters = document.querySelector('.filters ul');
 
 if (searchInput) {
     searchInput.addEventListener('input', applyFilters);
@@ -36,6 +36,7 @@ let fishings = [];
 let loadStatus = 'loading';
 
 const monthNames = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сент', 'окт', 'ноя', 'дек'];
+const monthLabels = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const weatherLabels = { clear: 'Ясно', cloud: 'Облачно', rain: 'Дождь' };
 
 const weatherIcons = {
@@ -145,6 +146,7 @@ async function init() {
         setStatus('loading', 'Загрузка…');
         fishings = await getFishings();
         setStatus('ok', '');
+        renderMonthFilters();
         applyFilters();
         const created = new URLSearchParams(location.search).get('created');
         const newFishing = fishings.find((fishing) => String(fishing.id) === created);
@@ -157,29 +159,53 @@ async function init() {
 
 function selectMonth(link) {
     const previousLink = document.querySelector('.filters .chip--active');
-    previousLink.classList.remove('chip--active');
-    previousLink.removeAttribute('aria-current');
+    if (previousLink) {
+        previousLink.classList.remove('chip--active');
+        previousLink.removeAttribute('aria-current');
+    }
     link.classList.add('chip--active');
     link.setAttribute('aria-current', 'true');
+
+    const url = new URL(location.href);
+    if (link.dataset.month === 'all') url.searchParams.delete('month');
+    else url.searchParams.set('month', link.dataset.month);
+    history.replaceState(null, '', url);
 }
 
-const initialMonth = new URLSearchParams(location.search).get('month');
-const initialChip = [...monthLinks].find((link) => link.dataset.month === initialMonth);
-if (initialChip) selectMonth(initialChip);
+function renderMonthFilters() {
+    const selectedMonth = new URLSearchParams(location.search).get('month') || 'all';
+    const months = [...new Set(fishings.map((fishing) => fishing.date.slice(5, 7)))].sort();
+    monthFilters.replaceChildren();
+
+    for (const month of ['all', ...months]) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        const url = new URL(location.href);
+        if (month === 'all') url.searchParams.delete('month');
+        else url.searchParams.set('month', month);
+
+        link.href = url.href;
+        link.className = 'chip';
+        link.dataset.month = month;
+        link.textContent = month === 'all' ? 'Все' : monthLabels[Number(month) - 1];
+        item.append(link);
+        monthFilters.append(item);
+    }
+
+    const links = [...monthFilters.querySelectorAll('.chip')];
+    const selectedLink = links.find((link) => link.dataset.month === selectedMonth);
+    selectMonth(selectedLink || links[0]);
+}
+
 init();
 
-for (const link of monthLinks) {
-    link.addEventListener('click', (event) => {
-        event.preventDefault();
-
-        selectMonth(link);
-        const url = new URL(location.href);
-        if (link.dataset.month === 'all') url.searchParams.delete('month');
-        else url.searchParams.set('month', link.dataset.month);
-        history.replaceState(null, '', url);
-        applyFilters();
-    });
-}
+monthFilters.addEventListener('click', (event) => {
+    const link = event.target.closest('.chip');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    selectMonth(link);
+    applyFilters();
+});
 
 const menuToggle = document.querySelector('#menu-toggle');
 const mainNav = document.querySelector('#main-nav');
@@ -250,6 +276,7 @@ confirmDelete.addEventListener('click', async () => {
     closeDeleteDialog();
     fishings = fishings.filter((fishing) => fishing.id !== id);
     journalNotice.textContent = 'Рыбалка удалена';
+    renderMonthFilters();
     const activeFilter = document.querySelector('.filters .chip--active');
     applyFilters();
     activeFilter.focus();
@@ -274,6 +301,7 @@ createLink.addEventListener('click', (event) => {
         onCancel: () => entryDialog.close(),
         onSaved(fishing) {
             fishings.push(fishing);
+            renderMonthFilters();
             applyFilters();
             showCreatedFishing(fishing);
             entryDialog.close();
